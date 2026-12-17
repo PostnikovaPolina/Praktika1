@@ -35,7 +35,7 @@ function MainTabs() {
           if (route.name === 'Растения') icon = focused ? 'leaf' : 'leaf-outline';
           if (route.name === 'Календарь') icon = focused ? 'calendar' : 'calendar-outline';
           if (route.name === 'Добавить') icon = focused ? 'add-circle' : 'add-circle-outline';
-          if (route.name === 'Профиль') icon = focused ? 'person' : 'person-outline';
+          if (route.name === 'Сканер') icon = focused ? 'person' : 'person-outline';
           return <Ionicons name={icon} size={size} color={color} />;
         },
       })}
@@ -43,7 +43,7 @@ function MainTabs() {
       <Tab.Screen name="Растения" component={DashboardScreen} />
       <Tab.Screen name="Календарь" component={CalendarScreen} />
       <Tab.Screen name="Добавить" component={FormScreen} />
-      <Tab.Screen name="Профиль" component={ScannerScreen} />
+      <Tab.Screen name="Сканер" component={ScannerScreen} />
     </Tab.Navigator>
   );
 }
