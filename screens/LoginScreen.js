@@ -27,7 +27,7 @@ export default function LoginScreen({ navigation }) {
       return;
     }
     setError('');
-    navigation.replace('Main');
+    navigation.replace('Main', { email: email });
   };
 
   return (
