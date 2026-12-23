@@ -120,7 +120,14 @@ export default function DashboardScreen({ navigation }) {
               onPress={() => navigation.navigate('Детали', { plant })}
               activeOpacity={0.85}
             >
-              <Image source={{ uri: plant.photo }} style={styles.cardImage} />
+              <Image
+  source={
+    typeof plant.photo === 'string'
+      ? { uri: plant.photo }
+      : plant.photo || require('../assets/monstera.jpg')
+  }
+  style={styles.cardImage}
+/>
               <View style={styles.cardContent}>
                 <Text style={styles.cardName}>{plant.name}</Text>
                 <Text style={styles.cardRoom}>{plant.room}</Text>

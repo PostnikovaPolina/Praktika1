@@ -1,15 +1,23 @@
 import React from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { PlantProvider } from './store/PlantContext';
 import RootNavigator from './navigation/RootNavigator';
+import { COLORS } from './constants/theme';
+
+const MyTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: COLORS.background,
+  },
+};
+
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <PlantProvider>
-        <StatusBar style="dark" />
+    <PlantProvider>
+      <NavigationContainer theme={MyTheme}>
         <RootNavigator />
-      </PlantProvider>
-    </SafeAreaProvider>
+      </NavigationContainer>
+    </PlantProvider>
   );
 }

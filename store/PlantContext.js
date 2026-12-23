@@ -1,12 +1,68 @@
-import React, { createContext, useState, useContext } from 'react';
-import { PLANTS } from '../constants/mockData';
+import React, { createContext, useContext, useEffect } from 'react';
+import { usePlantStore } from './usePlantStore';
 
 const PlantContext = createContext();
 
 export function PlantProvider({ children }) {
-  const [plants, setPlants] = useState(PLANTS);
+  const {
+    plants,
+    apiTips,
+    isLoading,
+    loadPlantsAndTips,
+    addPlant,
+    updatePlant,
+    deletePlant,
+  } = usePlantStore();
+
+  useEffect(() => {
+    loadPlantsAndTips();
+  }, []);
+
+  const waterPlant = (id) => {
+    const target = plants.find((p) => p.id === id);
+    const historyItem = {
+      id: String(Date.now()),
+      date: 'Сегодня',
+      action: 'Полив выполнен',
+      status: 'completed',
+    };
+    updatePlant(id, {
+      status: 'Полито',
+      statusType: 'success',
+      lastWatering: 'Сегодня',
+      careHistory: [historyItem, ...(target?.careHistory || [])],
+    });
+  };
+
+  const sprayPlant = (id) => {
+    const target = plants.find((p) => p.id === id);
+    const historyItem = {
+      id: String(Date.now()),
+      date: 'Сегодня',
+      action: 'Опрыскивание выполнено',
+      status: 'completed',
+    };
+    updatePlant(id, {
+      status: 'Опрыскано',
+      statusType: 'info',
+      lastSpraying: 'Сегодня',
+      careHistory: [historyItem, ...(target?.careHistory || [])],
+    });
+  };
+
   return (
-    <PlantContext.Provider value={{ plants, setPlants }}>
+    <PlantContext.Provider
+      value={{
+        plants,
+        apiTips,
+        isLoading,
+        addPlant,
+        updatePlant,
+        deletePlant,
+        waterPlant,
+        sprayPlant,
+      }}
+    >
       {children}
     </PlantContext.Provider>
   );

@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ImageBackground,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  SafeAreaView,
-  Alert,
-} from 'react-native';
+import { View, Text, Image, TouchableOpacity, ImageBackground, ScrollView, SafeAreaView, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SIZES } from '../constants/theme';
 import { usePlants } from '../store/PlantContext';
@@ -40,13 +31,11 @@ export default function ScannerScreen({ navigation }) {
             Alert.alert('Растение найдено 🌿', 'Монстера — Гостиная (Пора полить)')
           }
         >
-          <ImageBackground
-            source={{
-              uri: 'https://share.google/iktfsm0G9TEctXOn3',
-            }}
-            style={styles.scannerImage}
-            imageStyle={{ borderRadius: 20 }}
-          >
+           <ImageBackground
+  source={require('C:/Users/Студент/Desktop/постникова/my-app/assets/scanner.jpg')}
+  style={styles.scannerImage}
+  imageStyle={{ borderRadius: 20 }}
+        >
             <View style={styles.frame}>
               <View style={styles.centerDot} />
             </View>
@@ -54,52 +43,69 @@ export default function ScannerScreen({ navigation }) {
         </TouchableOpacity>
 
         {/* Схема комнат дома (как на макете 06) */}
-        <Text style={styles.subTitle}>Карта дома</Text>
-        <View style={styles.floorPlan}>
-          <View style={styles.planRow}>
-            <TouchableOpacity
-              style={[styles.roomBox, activeRoom === 'Гостиная' && styles.roomActive]}
-              onPress={() => setActiveRoom('Гостиная')}
-            >
-              <Text style={styles.roomTitle}>Гостиная</Text>
-              <View style={styles.countCircle}>
-                <Text style={styles.countText}>{countInRoom('Гостиная')}</Text>
-              </View>
-            </TouchableOpacity>
+         <Text style={styles.subTitle}>Карта дома</Text>
+      <View style={styles.floorPlan}>
+        <View style={styles.planRow}>
+          <TouchableOpacity
+            style={[styles.roomBox, activeRoom === 'Гостиная' && styles.roomActive]}
+            onPress={() => setActiveRoom('Гостиная')}
+          >
+            <Text style={styles.roomTitle}>Гостиная</Text>
+            <Image
+              source={require('../assets/gostinaya.jpeg')}
+              style={{ width: '100%', height: 65, borderRadius: 10, marginVertical: 6 }}
+            />
+            <View style={styles.countCircle}>
+              <Text style={styles.countText}>{countInRoom('Гостиная')}</Text>
+            </View>
+          </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.roomBox, activeRoom === 'Спальня' && styles.roomActive]}
-              onPress={() => setActiveRoom('Спальня')}
-            >
-              <Text style={styles.roomTitle}>Спальня</Text>
-              <View style={styles.countCircle}>
-                <Text style={styles.countText}>{countInRoom('Спальня')}</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.planRow}>
-            <TouchableOpacity
-              style={[styles.roomBox, activeRoom === 'Кабинет' && styles.roomActive]}
-              onPress={() => setActiveRoom('Кабинет')}
-            >
-              <Text style={styles.roomTitle}>Кабинет</Text>
-              <View style={styles.countCircle}>
-                <Text style={styles.countText}>{countInRoom('Кабинет')}</Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.roomBox, activeRoom === 'Кухня' && styles.roomActive]}
-              onPress={() => setActiveRoom('Кухня')}
-            >
-              <Text style={styles.roomTitle}>Кухня</Text>
-              <View style={styles.countCircle}>
-                <Text style={styles.countText}>{countInRoom('Кухня')}</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={[styles.roomBox, activeRoom === 'Спальня' && styles.roomActive]}
+            onPress={() => setActiveRoom('Спальня')}
+          >
+            <Text style={styles.roomTitle}>Спальня</Text>
+            <Image
+              source={require('../assets/spalinya.jpg')}
+              style={{ width: '100%', height: 65, borderRadius: 10, marginVertical: 6 }}
+            />
+            <View style={styles.countCircle}>
+              <Text style={styles.countText}>{countInRoom('Спальня')}</Text>
+            </View>
+          </TouchableOpacity>
         </View>
+
+        <View style={styles.planRow}>
+          <TouchableOpacity
+            style={[styles.roomBox, activeRoom === 'Кабинет' && styles.roomActive]}
+            onPress={() => setActiveRoom('Кабинет')}
+          >
+            <Text style={styles.roomTitle}>Кабинет</Text>
+            <Image
+              source={require('../assets/kabinet3.jpg')}
+              style={{ width: '100%', height: 65, borderRadius: 10, marginVertical: 6 }}
+            />
+            <View style={styles.countCircle}>
+              <Text style={styles.countText}>{countInRoom('Кабинет')}</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.roomBox, activeRoom === 'Кухня' && styles.roomActive]}
+            onPress={() => setActiveRoom('Кухня')}
+          >
+            <Text style={styles.roomTitle}>Кухня</Text>
+            <Image
+              source={require('../assets/kuhnya.jpg')}
+              style={{ width: '100%', height: 65, borderRadius: 10, marginVertical: 6 }}
+            />
+            <View style={styles.countCircle}>
+              <Text style={styles.countText}>{countInRoom('Кухня')}</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+
       </ScrollView>
     </SafeAreaView>
   );
@@ -143,16 +149,14 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   planRow: { flexDirection: 'row', gap: 10 },
-  roomBox: {
-    flex: 1,
-    height: 86,
-    backgroundColor: '#F3F8F5',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    padding: 12,
-    justifyContent: 'space-between',
-  },
+ roomBox: {
+  flex: 1,
+  backgroundColor: '#E8F0EC', // оставь свой цвет, который там был
+  borderRadius: 16,
+  padding: 12,
+  minHeight: 155,
+  justifyContent: 'space-between',
+},
   roomActive: {
     borderColor: COLORS.accent,
     borderWidth: 2,

@@ -52,7 +52,14 @@ export default function DetailScreen({ route, navigation }) {
         </TouchableOpacity>
 
         {/* Большое фото */}
-        <Image source={{ uri: plant.photo }} style={styles.heroPhoto} />
+        <Image
+  source={
+    typeof plant.photo === 'string'
+      ? { uri: plant.photo }
+      : plant.photo || require('../assets/monstera.jpg')
+  }
+  style={styles.heroPhoto}
+/>
 
         {/* Заголовок и статус */}
         <View style={styles.titleRow}>

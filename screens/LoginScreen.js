@@ -35,12 +35,9 @@ export default function LoginScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* Большое фото интерьера с растениями сверху */}
         <Image
-          source={{
-            uri: 'https://share.google/JcotE0wZsG0VEKxBR',
-          }}
-          style={styles.heroImage}
-        />
-
+  source={require('../assets/pomoshnik.jpeg')}
+  style={styles.heroImage}
+/>
         <Text style={styles.title}>Помощник цветовода</Text>
 
         {/* Поле Email */}

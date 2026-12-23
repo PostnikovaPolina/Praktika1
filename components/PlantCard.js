@@ -3,16 +3,16 @@ import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { COLORS } from '../constants/theme';
 import StatusBadge from './StatusBadge';
 
-const IMAGES = {
-  '1': 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=200',
-  '2': 'https://images.unsplash.com/photo-1598880940080-ff9a29891b85?w=200',
-  '3': 'https://images.unsplash.com/photo-1593482892290-f54927ae1bb6?w=200',
-};
-
 export default function PlantCard({ plant, onPress }) {
+  // Если photo — это ссылка (строка), оборачиваем в { uri }, если require() из assets — передаем как есть
+  const imageSource =
+    typeof plant.photo === 'string'
+      ? { uri: plant.photo }
+      : plant.photo || require('../assets/monstera.jpg');
+
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
-      <Image source={{ uri: IMAGES[plant.id] }} style={styles.image} />
+      <Image source={imageSource} style={styles.image} />
       <View style={styles.info}>
         <Text style={styles.name}>{plant.name}</Text>
         <Text style={styles.room}>{plant.room}</Text>
