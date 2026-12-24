@@ -14,28 +14,29 @@ import { COLORS, SIZES } from '../constants/theme';
 import { usePlants } from '../store/PlantContext';
 
 export default function DetailScreen({ route, navigation }) {
-  const { plants, setPlants } = usePlants();
+  const { plants, updatePlant, deletePlant } = usePlants();
   const initialPlant = route.params?.plant;
   const plant = plants.find((p) => p.id === initialPlant?.id) || initialPlant;
 
   if (!plant) return null;
 
   const updateStatus = (newStatus) => {
-    setPlants((prev) =>
-      prev.map((p) =>
-        p.id === plant.id ? { ...p, status: newStatus, lastWatered: 'Только что' } : p
-      )
-    );
+    const statusType = newStatus === 'Полито' ? 'success' : 'info';
+    updatePlant(plant.id, {
+      status: newStatus,
+      statusType,
+      lastWatering: 'Только что',
+    });
   };
 
   const handleDelete = () => {
-    Alert.alert('Удалить растение?', `${plant.name} будет удалена из коллекции.`, [
+    Alert.alert('Удалить растение?', `${plant.name} будет удалено из коллекции.`, [
       { text: 'Отмена', style: 'cancel' },
       {
         text: 'Удалить',
         style: 'destructive',
         onPress: () => {
-          setPlants((prev) => prev.filter((p) => p.id !== plant.id));
+          deletePlant(plant.id);
           navigation.goBack();
         },
       },

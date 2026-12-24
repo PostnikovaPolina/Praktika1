@@ -1,26 +1,24 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   ScrollView,
-  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { CommonActions } from '@react-navigation/native';
 import { usePlantStore, useAuthStore } from '../store/usePlantStore';
 
 export default function ProfileScreen({ navigation, route, user, userEmail }) {
-  const { apiTips, isLoading, loadPlantsAndTips } = usePlantStore();
+  const { plants } = usePlantStore();
   const { logout } = useAuthStore();
 
   const emailToShow = user?.email || userEmail || route?.params?.email || 'student@plants.ru';
 
-  useEffect(() => {
-    if (apiTips.length === 0) {
-      loadPlantsAndTips();
-    }
-  }, []);
+  const totalCount = plants.length;
+  const wateredCount = plants.filter((p) => p.status === 'Полито').length;
+  const needAttentionCount = totalCount - wateredCount;
 
   const handleLogout = () => {
     logout();
@@ -34,29 +32,32 @@ export default function ProfileScreen({ navigation, route, user, userEmail }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>
-          {emailToShow !== 'Почта не указана' ? emailToShow[0].toUpperCase() : 'П'}
-        </Text>
-      </View>
+      <Image
+        source={require('../assets/profile.jpg')}
+        style={styles.avatarImage}
+      />
 
       <Text style={styles.title}>Мой профиль</Text>
       <Text style={styles.email}>{emailToShow}</Text>
 
-      <View style={styles.apiBox}>
-        <Text style={styles.apiHeader}>Советы ботаника (загружено с API):</Text>
-        {isLoading ? (
-          <ActivityIndicator size="small" color="#1B4332" />
-        ) : (
-          apiTips.slice(0, 2).map((tip) => (
-            <View key={tip.id} style={styles.tipItem}>
-              <Text style={styles.tipTitle}>• {tip.title}</Text>
-              <Text style={styles.tipDesc} numberOfLines={2}>
-                {tip.description}
-              </Text>
-            </View>
-          ))
-        )}
+      <View style={styles.statsCard}>
+        <Text style={styles.statsHeader}>Моя оранжерея</Text>
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <Text style={styles.statNumber}>{totalCount}</Text>
+            <Text style={styles.statLabel}>Всего</Text>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.statItem}>
+            <Text style={[styles.statNumber, { color: '#15803D' }]}>{wateredCount}</Text>
+            <Text style={styles.statLabel}>Полито</Text>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.statItem}>
+            <Text style={[styles.statNumber, { color: '#B45309' }]}>{needAttentionCount}</Text>
+            <Text style={styles.statLabel}>Ждут ухода</Text>
+          </View>
+        </View>
       </View>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
@@ -74,30 +75,59 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F7F5',
     padding: 20,
   },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: '#1B4332',
-    justifyContent: 'center',
-    alignItems: 'center',
+  avatarImage: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
     marginBottom: 16,
+    borderWidth: 2,
+    borderColor: '#1B4332',
   },
-  avatarText: { color: '#fff', fontSize: 32, fontWeight: 'bold' },
   title: { fontSize: 24, fontWeight: 'bold', color: '#1B4332', marginBottom: 8 },
-  email: { fontSize: 16, color: '#555', marginBottom: 20 },
-  apiBox: {
+  email: { fontSize: 16, color: '#555', marginBottom: 24 },
+  statsCard: {
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 24,
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 28,
     elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   },
-  apiHeader: { fontSize: 14, fontWeight: '700', color: '#1B4332', marginBottom: 8 },
-  tipItem: { marginBottom: 8 },
-  tipTitle: { fontSize: 13, fontWeight: '600', color: '#1F2937' },
-  tipDesc: { fontSize: 12, color: '#6B7280' },
+  statsHeader: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1B4332',
+    marginBottom: 14,
+    textAlign: 'center',
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  statItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statNumber: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+  },
+  divider: {
+    width: 1,
+    height: 30,
+    backgroundColor: '#E5E7EB',
+  },
   logoutButton: {
     backgroundColor: '#9B2226',
     paddingVertical: 14,

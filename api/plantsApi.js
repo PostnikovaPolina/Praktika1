@@ -1,37 +1,68 @@
-import axios from 'axios';
+import { supabase } from './supabase';
 
-const apiClient = axios.create({
-  baseURL: 'https://typicode.com',
-  timeout: 6000,
-});
-
-// GET-запрос: получение справочных советов по уходу с внешнего API
-export const fetchCareTipsFromApi = async () => {
-  try {
-    const response = await apiClient.get('/posts?_limit=5');
-    return response.data.map((item) => ({
-      id: String(item.id),
-      title: item.title,
-      description: item.body,
-    }));
-  } catch (error) {
-    return [
-      {
-        id: '101',
-        title: 'Совет по поливу',
-        description: 'Используйте отстоянную воду комнатной температуры.',
-      },
-      {
-        id: '102',
-        title: 'Влажность воздуха',
-        description: 'Тропические растения любят регулярное опрыскивание.',
-      },
-    ];
+// Вход и регистрация через Supabase Auth
+export const authWithSupabase = async (email, password, isRegister = false) => {
+  if (isRegister) {
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
+    return data.user;
+  } else {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data.user;
   }
 };
 
-// POST-запрос: отправка нового растения на сервер
-export const createPlantOnApi = async (plantData) => {
-  const response = await apiClient.post('/posts', plantData);
-  return response.data;
+// READ: Получить все растения из базы данных
+export const fetchPlantsFromDb = async () => {
+  const { data, error } = await supabase
+    .from('plants')
+    .select('*')
+    .order('id', { ascending: false });
+
+  if (error) throw error;
+  return data;
+};
+
+// CREATE: Добавить новое растение в базу данных
+export const createPlantInDb = async (newPlant) => {
+  const { data, error } = await supabase
+    .from('plants')
+    .insert([
+      {
+        name: newPlant.name,
+        room: newPlant.room || 'Гостиная',
+        status: newPlant.status || 'Полито',
+        statusType: newPlant.statusType || 'success',
+        schedule: newPlant.schedule || 'Раз в 7 дней',
+        lastWatering: 'Сегодня',
+        lastSpraying: 'Сегодня',
+      },
+    ])
+    .select();
+
+  if (error) throw error;
+  return data[0];
+};
+
+// UPDATE: Обновить статус полива/опрыскивания в базе данных
+export const updatePlantInDb = async (id, updatedFields) => {
+  const { data, error } = await supabase
+    .from('plants')
+    .update(updatedFields)
+    .eq('id', id)
+    .select();
+
+  if (error) throw error;
+  return data[0];
+};
+
+// DELETE: Удалить растение из базы данных
+export const deletePlantInDb = async (id) => {
+  const { error } = await supabase
+    .from('plants')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
 };

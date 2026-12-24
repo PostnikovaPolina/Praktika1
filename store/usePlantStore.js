@@ -2,9 +2,14 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PLANTS } from '../constants/mockData';
-import { fetchCareTipsFromApi, createPlantOnApi } from '../api/plantsApi';
+import {supabase} from '../api/supabase';
+import {
+  fetchPlantsFromDb,
+  createPlantInDb,
+  updatePlantInDb,
+  deletePlantInDb,
+} from '../api/plantsApi';
 
-// Хранилище пользователя (профиль и авторизация)
 export const useAuthStore = create(
   persist(
     (set) => ({
@@ -20,63 +25,65 @@ export const useAuthStore = create(
   )
 );
 
-// Доменное хранилище растений (CRUD + оффлайн-кэш + API)
 export const usePlantStore = create(
   persist(
     (set) => ({
       plants: PLANTS,
-      apiTips: [],
       isLoading: false,
       error: null,
 
-      // Загрузка списка с имитацией задержки сети + запрос к API
       loadPlantsAndTips: async () => {
         set({ isLoading: true, error: null });
         try {
-          await new Promise((resolve) => setTimeout(resolve, 400));
-          const tips = await fetchCareTipsFromApi();
-          set({ apiTips: tips, isLoading: false });
+          const dbPlants = await fetchPlantsFromDb();
+          if (dbPlants && dbPlants.length > 0) {
+            const formatted = dbPlants.map((item) => ({
+              ...item,
+              id: String(item.id),
+              photo: require('../assets/monstera.jpg'),
+            }));
+            set({ plants: formatted, isLoading: false });
+          } else {
+            set({ isLoading: false });
+          }
         } catch (err) {
           set({ error: err.message, isLoading: false });
         }
       },
 
-      // Create: добавление нового растения
       addPlant: async (newPlant) => {
-        const plantWithId = {
-          ...newPlant,
-          id: String(Date.now()),
-          careHistory: [
-            {
-              id: String(Date.now()),
-              date: 'Сегодня',
-              action: 'Добавлено в коллекцию',
-              status: 'completed',
-            },
-          ],
-        };
-        set((state) => ({ plants: [plantWithId, ...state.plants] }));
         try {
-          await createPlantOnApi(plantWithId);
-        } catch (_) {}
+          const created = await createPlantInDb(newPlant);
+          const formatted = {
+            ...created,
+            id: String(created.id),
+            photo: newPlant.photo || require('../assets/monstera.jpg'),
+          };
+          set((state) => ({ plants: [formatted, ...state.plants] }));
+        } catch (_) {
+          const fallback = { ...newPlant, id: String(Date.now()) };
+          set((state) => ({ plants: [fallback, ...state.plants] }));
+        }
       },
 
-      // Update: обновление полей растения
-      updatePlant: (id, updatedFields) => {
+      updatePlant: async (id, updatedFields) => {
         set((state) => ({
           plants: state.plants.map((p) => (p.id === id ? { ...p, ...updatedFields } : p)),
         }));
+        try {
+          const { careHistory, ...dbFields } = updatedFields;
+          await updatePlantInDb(id, dbFields);
+        } catch (_) {}
       },
 
-      // Delete: удаление растения
-      deletePlant: (id) => {
+      deletePlant: async (id) => {
         set((state) => ({
           plants: state.plants.filter((p) => p.id !== id),
         }));
+        try {
+          await deletePlantInDb(id);
+        } catch (_) {}
       },
-
-      // Сброс к исходным 30 мок-данным
-      resetMockData: () => set({ plants: PLANTS }),
     }),
     {
       name: 'plants-storage',

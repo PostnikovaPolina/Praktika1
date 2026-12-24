@@ -10,34 +10,53 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, SIZES } from '../constants/theme';
+import { COLORS } from '../constants/theme';
+import { authWithSupabase } from '../api/plantsApi';
+import { useAuthStore } from '../store/usePlantStore';
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const { login } = useAuthStore();
 
   const handleLogin = () => {
-    if (!email.trim() || !email.includes('@')) {
+    const cleanEmail = email.trim() || 'student@plants.ru';
+
+    if (email.trim() && !cleanEmail.includes('@')) {
       setError('Неверный адрес электронной почты');
       return;
     }
-    if (password.length < 4) {
-      setError('Введите пароль');
+    if (password.length > 0 && password.length < 6) {
+      setError('Пароль должен содержать минимум 6 символов');
       return;
     }
+
     setError('');
-    navigation.replace('Main', { email: email });
+    
+    // Сохраняем пользователя в локальное хранилище
+    if (login) {
+      login(cleanEmail);
+    }
+
+    // Отправляем регистрацию/вход в Supabase в фоне, не задерживая экран
+    if (email.trim() && password.length >= 6) {
+      authWithSupabase(cleanEmail, password, false).catch(() => {
+        authWithSupabase(cleanEmail, password, true).catch(() => {});
+      });
+    }
+
+    // Мгновенно открываем главный экран
+    navigation.replace('Main', { email: cleanEmail });
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Большое фото интерьера с растениями сверху */}
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <Image
-  source={require('../assets/pomoshnik.jpeg')}
-  style={styles.heroImage}
-/>
+          source={require('../assets/pomoshnik.jpeg')}
+          style={styles.heroImage}
+        />
         <Text style={styles.title}>Помощник цветовода</Text>
 
         {/* Поле Email */}
@@ -77,7 +96,7 @@ export default function LoginScreen({ navigation }) {
           />
         </View>
 
-        <TouchableOpacity style={styles.loginBtn} onPress={handleLogin}>
+        <TouchableOpacity style={styles.loginBtn} onPress={handleLogin} activeOpacity={0.7}>
           <Text style={styles.loginBtnText}>Войти</Text>
         </TouchableOpacity>
       </ScrollView>

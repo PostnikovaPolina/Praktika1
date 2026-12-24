@@ -32,7 +32,7 @@ export default function ScannerScreen({ navigation }) {
           }
         >
            <ImageBackground
-  source={require('C:/Users/Студент/Desktop/постникова/my-app/assets/scanner.jpg')}
+  source={require('../assets/scanner.jpg')}
   style={styles.scannerImage}
   imageStyle={{ borderRadius: 20 }}
         >

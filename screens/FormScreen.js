@@ -15,10 +15,10 @@ import { COLORS, SIZES } from '../constants/theme';
 import { usePlants } from '../store/PlantContext';
 
 const ROOMS = ['Гостиная', 'Спальня', 'Кабинет', 'Кухня'];
-const SAMPLE_PHOTO = 'https://share.google/JcotE0wZsG0VEKxBR';
+const SAMPLE_PHOTO = require('../assets/monstera.jpg');
 
 export default function FormScreen({ navigation }) {
-  const { setPlants } = usePlants();
+  const { addPlant } = usePlants();
   const [name, setName] = useState('');
   const [room, setRoom] = useState('Гостиная');
   const [frequency, setFrequency] = useState('7 дней');
@@ -36,8 +36,10 @@ export default function FormScreen({ navigation }) {
       room,
       status: 'Полито',
       statusType: 'success',
+      schedule: `Раз в ${frequency}`,
       frequency,
-      lastWatered: 'Сегодня',
+      lastWatering: 'Сегодня',
+      lastSpraying: 'Сегодня',
       nextWatering: `Через ${frequency}`,
       light: 'Рассеянный свет',
       humidity: '55%',
@@ -45,7 +47,7 @@ export default function FormScreen({ navigation }) {
       photo: SAMPLE_PHOTO,
     };
 
-    setPlants((prev) => [newPlant, ...prev]);
+    addPlant(newPlant);
     setName('');
     setPhotoAdded(false);
     navigation.navigate('Растения');
@@ -119,7 +121,7 @@ export default function FormScreen({ navigation }) {
         >
           {photoAdded ? (
             <View style={styles.previewRow}>
-              <Image source={{ uri: SAMPLE_PHOTO }} style={styles.previewImg} />
+              <Image source={SAMPLE_PHOTO} style={styles.previewImg} />
               <Text style={styles.photoTitle}>Фотография прикреплена ✓</Text>
             </View>
           ) : (

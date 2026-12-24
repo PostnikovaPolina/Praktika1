@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { usePlantStore } from './usePlantStore';
-
+import {supabase} from '../api/supabase';
 const PlantContext = createContext();
 
 export function PlantProvider({ children }) {

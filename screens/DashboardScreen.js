@@ -117,7 +117,7 @@ export default function DashboardScreen({ navigation }) {
             <TouchableOpacity
               key={plant.id}
               style={styles.card}
-              onPress={() => navigation.navigate('Детали', { plant })}
+              onPress={() => navigation.navigate('Detail', { plant })}
               activeOpacity={0.85}
             >
               <Image
